@@ -3,9 +3,13 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: 'Vercel mein GEMINI_API_KEY missing hai!' });
+  }
+
   try {
     const { history } = req.body;
-    const apiKey = process.env.GEMINI_API_KEY;
 
     const systemPrompt = `Tumhara naam Shashank AI hai, aur tumhe Shashank ne banaya hai.
 Tumhari personality:
@@ -14,27 +18,26 @@ Tumhari personality:
 3. Jab koi normal baat kare, toh casual aur warm reply do.
 4. Jab koi padhai, coding, tech, ya mushkil sawal puche, toh ek genius mentor ki tarah step-by-step samjhao.`;
 
-    const response = await fetch(
-      `https://googleapis.com{apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: history,
-          generationConfig: { temperature: 0.8 }
-        })
-      }
-    );
+    const url = `https://googleapis.com{apiKey.trim()}`;
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: history,
+        generationConfig: { temperature: 0.8 }
+      })
+    });
 
     const data = await response.json();
     if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || 'API Error' });
+      return res.status(response.status).json({ error: data.error?.message || 'Gemini API Error' });
     }
 
     const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Kuch samajh nahi aaya, phir se poochein!';
-    res.status(200).json({ reply });
+    return res.status(200).json({ reply });
   } catch (error) {
-    res.status(500).json({ error: 'Server error: ' + error.message });
+    return res.status(500).json({ error: error.cause?.message || error.message });
   }
 }
