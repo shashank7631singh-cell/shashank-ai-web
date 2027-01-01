@@ -18,9 +18,10 @@ Tumhari personality:
 3. Jab koi normal baat kare, toh casual aur warm reply do.
 4. Jab koi padhai, coding, tech, ya mushkil sawal puche, toh ek genius mentor ki tarah step-by-step samjhao.`;
 
-    const url = `https://googleapis.com{apiKey.trim()}`;
+    const baseUrl = 'https://googleapis.com';
+    const fullUrl = baseUrl + '?key=' + apiKey.trim();
 
-    const response = await fetch(url, {
+    const response = await fetch(fullUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
